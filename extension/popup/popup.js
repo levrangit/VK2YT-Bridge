@@ -21,6 +21,20 @@ let flushPromise = null;
 
 versionEl.textContent = "v" + chrome.runtime.getManifest().version;
 
+window.addEventListener("error", (event) => {
+  logEvent("popup_runtime_error", {
+    message: event.message || "unknown",
+    filename: event.filename ? event.filename.split("/").slice(-2).join("/") : null,
+    line: event.lineno || null,
+    column: event.colno || null
+  }, "ERROR");
+});
+window.addEventListener("unhandledrejection", (event) => {
+  logEvent("popup_unhandled_rejection", {
+    reason: String(event.reason?.message || event.reason || "unknown")
+  }, "ERROR");
+});
+
 function safeFilename(value) {
   return (value || "VK-video").replace(/[<>:"/\\|?*\x00-\x1F]/g, "_").replace(/\s+/g, " ").trim().slice(0, 100) || "VK-video";
 }
