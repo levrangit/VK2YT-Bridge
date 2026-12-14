@@ -10,6 +10,14 @@
   const diagnostics = {
     desktopVarsFound: false,
     mobileMpegFound: false,
+    clipSourceElements: 0,
+    html5VideoElements: 0,
+    html5CurrentSrcFound: 0,
+    html5SrcFound: 0
+  };
+  const diagnostics = {
+    desktopVarsFound: false,
+    mobileMpegFound: false,
     clipSourceTags: 0,
     html5VideoElements: 0,
     html5Candidates: 0,
@@ -38,6 +46,7 @@
     const vars = window.mvcur?.player?.vars || window.cur?.videoInlinePlayer?.vars;
     if (!vars || typeof vars !== "object") return;
     diagnostics.desktopVarsFound = true;
+    diagnostics.desktopVarsFound = true;
     for (const quality of QUALITY_ORDER) {
       const key = "url" + quality;
       if (typeof vars[key] === "string") add(vars[key], quality + "p", "desktop player vars");
@@ -47,6 +56,7 @@
   function readMobile() {
     const mpeg = window.videoMvkSdk?.config?.videos?.[0]?.sources?.MPEG;
     if (!mpeg || typeof mpeg !== "object") return;
+    diagnostics.mobileMpegFound = true;
     diagnostics.mobileMpegFound = true;
     for (const [key, value] of Object.entries(mpeg)) {
       const match = String(key).match(/(144|240|360|480|720|1080|1440|2160)/);
@@ -60,6 +70,7 @@
 
   function readClipSources() {
     const tags = Array.from(document.querySelectorAll('video source[type="video/mp4"], video source'));
+    diagnostics.clipSourceElements = tags.length;
     diagnostics.clipSourceTags = tags.length;
     for (const tag of tags) {
       const url = tag.src || tag.getAttribute("src");
@@ -72,6 +83,7 @@
 
   function readHtml5Fallback() {
     const videos = Array.from(document.querySelectorAll("#video_player video, video"));
+    diagnostics.html5VideoElements = videos.length;
     diagnostics.html5VideoElements = videos.length;
     for (const video of videos) {
       if (video.currentSrc) { diagnostics.html5Candidates++; add(video.currentSrc, null, "HTML5 currentSrc"); }
@@ -95,6 +107,7 @@
     payload: {
       title,
       sources: Array.from(found.values()),
+      diagnostics,
       diagnostics
     }
   }, location.origin);
