@@ -35,6 +35,7 @@
     try {
       const parsed = new URL(value, location.href);
       if (!/^https?:$/.test(parsed.protocol)) return;
+      if (/\.(?:m3u8|mpd)(?:$|[?#])/i.test(parsed.href)) return;
       if (!found.has(parsed.href)) {
         found.set(parsed.href, {
           url: parsed.href,
