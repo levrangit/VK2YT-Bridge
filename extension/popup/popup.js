@@ -32,11 +32,16 @@ function renderInfo(info) {
   }
 
   const hasSources = qualityEl.options.length > 0;
+  const isVkVideo = /(^|\.)vkvideo\.ru\//i.test((info.url || "").replace(/^https?:\/\//i, ""));
   downloadButton.disabled = !hasSources;
   retryButton.hidden = hasSources;
 
   if (hasSources) {
     statusEl.textContent = "Найдено источников: " + qualityEl.options.length + ". Выберите качество и подтвердите скачивание.";
+  } else if (isVkVideo && info.playerState === "resolving") {
+    statusEl.textContent = "Получаю варианты качества VK Video. Подождите немного и повторите поиск.";
+  } else if (isVkVideo) {
+    statusEl.textContent = "VK Video не вернул список MP4-качеств. Проверьте, что видео доступно в браузере, затем повторите поиск.";
   } else if (!info.isVideoPage) {
     statusEl.textContent = "Откройте страницу просмотра конкретного видео VK, а не ленту или кабинет автора.";
   } else if (info.hasExternalPlayerFrame) {
@@ -62,7 +67,7 @@ async function loadSources() {
   retryButton.hidden = true;
 
   let lastInfo = null;
-  for (let attempt = 0; attempt < 12; attempt++) {
+  for (let attempt = 0; attempt < 20; attempt++) {
     try {
       lastInfo = await requestPageInfo(tab.id);
       if (lastInfo?.sources?.length) break;
