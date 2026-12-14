@@ -194,6 +194,7 @@ async function loadSources() {
         hasExternalPlayerFrame: Boolean(lastInfo?.hasExternalPlayerFrame),
         playerState: lastInfo?.playerState || null,
         sourceCount: lastInfo?.sources?.length || 0,
+        bridgeDiagnostics: lastInfo?.bridgeDiagnostics || null,
         pageUrl: safePageUrl(lastInfo?.url || tab.url)
       });
       if (lastInfo?.sources?.length) break;
