@@ -8,7 +8,6 @@ function extractPrefetchSources(html) {
   const marker = '"apiPrefetchCache"';
   const markerIndex = html.indexOf(marker);
   if (markerIndex < 0) return { title: null, sources: [], diagnostic: "apiPrefetchCache marker not found" };
-
   const start = html.indexOf("[", markerIndex + marker.length);
   if (start < 0) return { title: null, sources: [], diagnostic: "apiPrefetchCache array not found" };
 
@@ -20,7 +19,7 @@ function extractPrefetchSources(html) {
     const ch = html[i];
     if (inString) {
       if (escaped) escaped = false;
-      else if (ch === "\") escaped = true;
+      else if (ch === "\\") escaped = true;
       else if (ch === '"') inString = false;
       continue;
     }
@@ -43,7 +42,7 @@ function extractPrefetchSources(html) {
   let title = null;
   let videoGetCount = 0;
   let itemCount = 0;
-  let fileKeys = [];
+  const fileKeys = [];
   for (const entry of Array.isArray(entries) ? entries : []) {
     if (entry?.method !== "video.get") continue;
     videoGetCount++;
@@ -60,7 +59,6 @@ function extractPrefetchSources(html) {
       }
     }
   }
-
   const unique = [...new Map(sources.map((item) => [item.url, item])).values()];
   unique.sort((a, b) => Number(a.label.slice(0, -1)) - Number(b.label.slice(0, -1)));
   return {
@@ -128,7 +126,9 @@ chrome.runtime.onStartup.addListener(() => {
   log("browser_started", { version: chrome.runtime.getManifest().version });
 });
 chrome.downloads.onCreated.addListener((item) => {
-  log("download_created", { downloadId: item.id, filename: item.filename || null, urlHost: (() => { try { return new URL(item.url).host; } catch (_) { return null; } })() });
+  let urlHost = null;
+  try { urlHost = new URL(item.url).host; } catch (_) {}
+  log("download_created", { downloadId: item.id, filename: item.filename || null, urlHost });
 });
 chrome.downloads.onChanged.addListener((delta) => {
   if (delta.state?.current === "complete") log("download_completed", { downloadId: delta.id });
@@ -141,7 +141,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendResponse({ ok: true });
     return;
   }
-
   if (message?.type === "VK2YT_RESOLVE_VIDEO") {
     const oid = String(message.oid || "");
     const videoId = String(message.videoId || "");
@@ -156,7 +155,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     });
     return true;
   }
-
   if (message?.type === "VK2YT_DOWNLOAD") {
     const { url, filename } = message;
     if (!url || !/^https?:\/\//i.test(url)) {
