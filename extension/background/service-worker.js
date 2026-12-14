@@ -119,6 +119,18 @@ async function resolveVkVideo(oid, videoId) {
   return { ok: false, title: null, sources: [], error: errors.join("; ") };
 }
 
+self.addEventListener("unhandledrejection", (event) => {
+  log("background_unhandled_rejection", { reason: String(event.reason?.message || event.reason || "unknown") }, "ERROR");
+});
+self.addEventListener("error", (event) => {
+  log("background_runtime_error", {
+    message: event.message || "unknown",
+    filename: event.filename ? new URL(event.filename).pathname : null,
+    line: event.lineno || null,
+    column: event.colno || null
+  }, "ERROR");
+});
+
 chrome.runtime.onInstalled.addListener((details) => {
   log("extension_installed_or_updated", { reason: details.reason, version: chrome.runtime.getManifest().version });
 });
