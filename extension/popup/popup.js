@@ -136,23 +136,9 @@ function renderFolderStatus() {
     clearFolderButton.hidden = true;
   }
 }
-async function chooseLogFolder() {
-  if (!window.showDirectoryPicker) {
-    logWriteStatusEl.textContent = "Выбор папки не поддерживается этим браузером.";
-    return;
-  }
-  try {
-    const handle = await window.showDirectoryPicker({ mode: "readwrite" });
-    const permission = await handle.requestPermission({ mode: "readwrite" });
-    if (permission !== "granted") throw new Error("Браузер не выдал разрешение на запись в папку.");
-    await storeDirectoryHandle(handle);
-    directoryHandle = handle;
-    renderFolderStatus();
-    await logEvent("log_folder_selected", { folderName: handle.name });
-    await flushLogs();
-  } catch (error) {
-    if (error?.name !== "AbortError") logWriteStatusEl.textContent = "Не удалось выбрать папку: " + (error?.message || String(error));
-  }
+function chooseLogFolder() {
+  const settingsUrl = chrome.runtime.getURL("popup/log-folder.html");
+  chrome.tabs.create({ url: settingsUrl });
 }
 chooseFolderButton.addEventListener("click", chooseLogFolder);
 clearFolderButton.addEventListener("click", async () => {
