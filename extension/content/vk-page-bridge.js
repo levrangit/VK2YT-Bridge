@@ -31,7 +31,7 @@
   function add(rawUrl, label, source) {
     if (typeof rawUrl !== "string" || !rawUrl.trim()) return;
     const value = rawUrl.trim().replace(/&amp;/g, "&");
-    if (!/^https?:\\/\\//i.test(value)) return;
+    if (!/^https?:\/\//i.test(value)) return;
     try {
       const parsed = new URL(value, location.href);
       if (!/^https?:$/.test(parsed.protocol)) return;
@@ -142,7 +142,7 @@
     const media = entries.filter((entry) => /\.(?:mp4|m3u8|mpd)(?:$|[?#])/i.test(entry.name)
       || /(?:videoplayback|video_stream|media)/i.test(entry.name));
     for (const entry of media) {
-      if (/\\.mp4(?:$|[?#])/i.test(entry.name)) add(entry.name, null, "PerformanceResource MP4");
+      if (/\.mp4(?:$|[?#])/i.test(entry.name)) add(entry.name, null, "PerformanceResource MP4");
     }
     return {
       resourceEntryCount: entries.length,
