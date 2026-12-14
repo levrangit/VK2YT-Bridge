@@ -13,7 +13,6 @@
   let lastVideoPageState = null;
   let lastBridgeSourceCount = -1;
   let latestBridgeDiagnostics = null;
-  let latestBridgeDiagnostics = null;
 
   function safePageUrl(value) {
     try { const u = new URL(value); return u.origin + u.pathname; } catch (_) { return null; }
@@ -57,7 +56,7 @@
   }
   function injectPageBridge() {
     const now = Date.now();
-    if (now - lastInjectionAt < 5000) return;
+    if (now - lastInjectionAt < 1200) return;
     lastInjectionAt = now;
     log("page_bridge_injection_started", { pageUrl: safePageUrl(location.href) });
     const script = document.createElement("script");
@@ -116,7 +115,6 @@
     latestTitle = payload.title || getTitle();
     latestBridgeDiagnostics = payload.diagnostics || null;
     if (Array.isArray(payload.sources)) {
-      latestBridgeDiagnostics = payload.diagnostics || null;
       latestSources = payload.sources.filter((item) =>
         item && typeof item.url === "string" && /^https?:\/\//i.test(item.url)
       );
@@ -144,7 +142,6 @@
       hasPlayer: Boolean(player),
       hasExternalPlayerFrame: !player && hasExternalPlayerFrame(),
       sources: latestSources,
-      bridgeDiagnostics: latestBridgeDiagnostics,
       playerState: lastPlayerState,
       bridgeDiagnostics: latestBridgeDiagnostics
     };
@@ -168,8 +165,8 @@
       latestBridgeDiagnostics = null;
       log("spa_url_changed", { pageUrl: safePageUrl(currentUrl), host: location.hostname });
     }
-
     if (!isSupportedPage()) return;
+
     const videoPage = isVideoPage();
     if (videoPage !== lastVideoPageState) {
       lastVideoPageState = videoPage;
