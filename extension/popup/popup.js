@@ -18,6 +18,7 @@ let activeTabId = null;
 let currentInfo = null;
 let directoryHandle = null;
 let flushPromise = null;
+let flushRequested = false;
 
 versionEl.textContent = "v" + chrome.runtime.getManifest().version;
 
@@ -85,7 +86,10 @@ async function logEvent(event, details = {}, level = "INFO") {
   } catch (_) {}
 }
 async function flushLogs() {
-  if (flushPromise) return flushPromise;
+  if (flushPromise) {
+    flushRequested = true;
+    return flushPromise;
+  }
   if (!directoryHandle) return;
   flushPromise = (async () => {
     try {
@@ -115,6 +119,10 @@ async function flushLogs() {
       console.error("[VK2YT] Log flush failed", error);
     } finally {
       flushPromise = null;
+      if (flushRequested) {
+        flushRequested = false;
+        queueMicrotask(() => flushLogs());
+      }
     }
   })();
   return flushPromise;
