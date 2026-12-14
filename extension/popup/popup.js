@@ -5,22 +5,15 @@ const qualityEl = document.getElementById("quality");
 const downloadButton = document.getElementById("download");
 const retryButton = document.getElementById("retry");
 const versionEl = document.getElementById("version");
-const chooseFolderButton = document.getElementById("choose-log-folder");
-const clearFolderButton = document.getElementById("clear-log-folder");
-const folderStatusEl = document.getElementById("log-folder-status");
-const logWriteStatusEl = document.getElementById("log-write-status");
+const saveLogsButton = document.getElementById("save-logs");
+const logQueueStatusEl = document.getElementById("log-queue-status");
 
 const LOG_KEY = "vk2ytLogQueue";
-const DB_NAME = "vk2yt-bridge-settings";
-const DB_STORE = "settings";
-const DB_KEY = "logDirectory";
 let activeTabId = null;
 let currentInfo = null;
-let directoryHandle = null;
-let flushPromise = null;
-let flushRequested = false;
 
-versionEl.textContent = "v" + chrome.runtime.getManifest().version;
+const installedVersion = chrome.runtime.getManifest().version;
+versionEl.textContent = "v" + installedVersion;
 
 window.addEventListener("error", (event) => {
   logEvent("popup_runtime_error", {
@@ -44,112 +37,32 @@ function safePageUrl(value) {
 }
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function openSettingsDb() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(DB_STORE);
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-async function storeDirectoryHandle(handle) {
-  const db = await openSettingsDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(DB_STORE, "readwrite");
-    tx.objectStore(DB_STORE).put(handle, DB_KEY);
-    tx.oncomplete = () => { db.close(); resolve(); };
-    tx.onerror = () => { db.close(); reject(tx.error); };
-  });
-}
-async function loadDirectoryHandle() {
-  const db = await openSettingsDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(DB_STORE, "readonly");
-    const request = tx.objectStore(DB_STORE).get(DB_KEY);
-    request.onsuccess = () => { db.close(); resolve(request.result || null); };
-    request.onerror = () => { db.close(); reject(request.error); };
-  });
-}
-async function removeDirectoryHandle() {
-  const db = await openSettingsDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(DB_STORE, "readwrite");
-    tx.objectStore(DB_STORE).delete(DB_KEY);
-    tx.oncomplete = () => { db.close(); resolve(); };
-    tx.onerror = () => { db.close(); reject(tx.error); };
-  });
-}
 async function logEvent(event, details = {}, level = "INFO") {
   try {
     await chrome.runtime.sendMessage({ type: "VK2YT_LOG", event, details, level });
-    await flushLogs();
+    await updateLogQueueStatus();
   } catch (_) {}
 }
-async function flushLogs() {
-  if (flushPromise) {
-    flushRequested = true;
-    return flushPromise;
-  }
-  if (!directoryHandle) return;
-  flushPromise = (async () => {
-    try {
-      const permission = await directoryHandle.queryPermission({ mode: "readwrite" });
-      if (permission !== "granted") {
-        logWriteStatusEl.textContent = "Разрешение на запись не выдано. Нажмите «Выбрать папку для логов» ещё раз.";
-        return;
-      }
-      const stored = await chrome.storage.local.get(LOG_KEY);
-      const queue = Array.isArray(stored[LOG_KEY]) ? stored[LOG_KEY] : [];
-      if (!queue.length) return;
-      const fileHandle = await directoryHandle.getFileHandle("vk2yt-bridge.log", { create: true });
-      const file = await fileHandle.getFile();
-      const writable = await fileHandle.createWritable({ keepExistingData: true });
-      await writable.seek(file.size);
-      await writable.write(queue.map((entry) => JSON.stringify(entry)).join("\n") + "\n");
-      await writable.close();
 
-      const flushedIds = new Set(queue.map((entry) => entry.id));
-      const latest = await chrome.storage.local.get(LOG_KEY);
-      const remaining = (Array.isArray(latest[LOG_KEY]) ? latest[LOG_KEY] : [])
-        .filter((entry) => !flushedIds.has(entry.id));
-      await chrome.storage.local.set({ [LOG_KEY]: remaining });
-      logWriteStatusEl.textContent = "Записано событий: " + queue.length + ". Файл: vk2yt-bridge.log";
-    } catch (error) {
-      logWriteStatusEl.textContent = "Не удалось записать лог: " + (error?.message || String(error));
-      console.error("[VK2YT] Log flush failed", error);
-    } finally {
-      flushPromise = null;
-      if (flushRequested) {
-        flushRequested = false;
-        queueMicrotask(() => flushLogs());
-      }
-    }
-  })();
-  return flushPromise;
-}
-function renderFolderStatus() {
-  if (directoryHandle) {
-    folderStatusEl.textContent = "Папка журналов: " + directoryHandle.name + ". Файл: vk2yt-bridge.log";
-    clearFolderButton.hidden = false;
-  } else {
-    folderStatusEl.textContent = "Папка не выбрана. События временно хранятся внутри расширения.";
-    clearFolderButton.hidden = true;
+async function updateLogQueueStatus() {
+  try {
+    const stored = await chrome.storage.local.get(LOG_KEY);
+    const count = Array.isArray(stored[LOG_KEY]) ? stored[LOG_KEY].length : 0;
+    logQueueStatusEl.textContent = count
+      ? "Временный журнал: " + count + " событий. Нажмите «Сохранить логи», чтобы выгрузить файл."
+      : "Новых событий для сохранения пока нет.";
+  } catch (error) {
+    logQueueStatusEl.textContent = "Не удалось прочитать очередь логов: " + (error?.message || String(error));
   }
 }
-function chooseLogFolder() {
-  const settingsUrl = chrome.runtime.getURL("popup/log-folder.html");
-  chrome.tabs.create({ url: settingsUrl });
+
+function openLogExportPage() {
+  chrome.tabs.create({ url: chrome.runtime.getURL("popup/log-folder.html") });
 }
-chooseFolderButton.addEventListener("click", chooseLogFolder);
-clearFolderButton.addEventListener("click", async () => {
-  await removeDirectoryHandle();
-  directoryHandle = null;
-  renderFolderStatus();
-  logWriteStatusEl.textContent = "Папка отключена. Новые события будут храниться внутри расширения.";
-  await logEvent("log_folder_cleared");
-});
+saveLogsButton.addEventListener("click", openLogExportPage);
+
 chrome.runtime.onMessage.addListener((message) => {
-  if (message?.type === "VK2YT_LOG_UPDATED") flushLogs();
+  if (message?.type === "VK2YT_LOG_UPDATED") updateLogQueueStatus();
 });
 
 async function requestPageInfo(tabId) {
@@ -263,13 +176,7 @@ downloadButton.addEventListener("click", async () => {
 });
 
 (async () => {
-  try {
-    directoryHandle = await loadDirectoryHandle();
-    renderFolderStatus();
-    if (directoryHandle) await flushLogs();
-  } catch (error) {
-    logWriteStatusEl.textContent = "Не удалось загрузить настройки журналирования: " + (error?.message || String(error));
-  }
-  await logEvent("popup_started", { version: chrome.runtime.getManifest().version });
+  await updateLogQueueStatus();
+  await logEvent("popup_started", { version: installedVersion });
   loadSources();
 })();
