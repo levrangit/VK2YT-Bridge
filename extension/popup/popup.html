@@ -9,14 +9,15 @@
 <body>
   <main>
     <h1>VK2YT-Bridge</h1>
-    <p id="status">Проверяю источники видео на странице VK…</p>
+    <p id="status">Ищу видеоплеер и источники VK…</p>
     <section id="video" hidden>
       <h2 id="video-title"></h2>
       <label for="quality">Доступный источник / качество</label>
       <select id="quality"></select>
       <button id="download" disabled>Скачать выбранный вариант</button>
+      <button id="retry" type="button" hidden>Повторить поиск</button>
     </section>
-    <p class="note">Список зависит от плеера и доступных источников. Некоторые видео могут использовать потоковую передачу или раздельные дорожки, которые пока не поддерживаются.</p>
+    <p class="note">Расширение отслеживает загрузку плеера VK и проверяет доступные источники. Некоторые внешние плееры, HLS/DASH-потоки и раздельные аудио/видеодорожки пока могут не поддерживаться.</p>
   </main>
   <script src="popup.js"></script>
 </body>
