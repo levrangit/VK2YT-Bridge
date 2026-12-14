@@ -23,10 +23,9 @@
     <details class="settings" open>
       <summary>Диагностика</summary>
       <p class="settings-note">Журнал событий нужен для поиска причин ошибок. URL с параметрами авторизации в журнал не записываются.</p>
-      <button id="choose-log-folder" type="button">Выбрать папку для логов</button>
-      <p id="log-folder-status" class="folder-status">Папка не выбрана. События пока хранятся внутри расширения.</p>
-      <button id="clear-log-folder" type="button" class="secondary" hidden>Отключить папку</button>
-      <p id="log-write-status" class="log-write-status" aria-live="polite"></p>
+      <p class="folder-status">Все события сначала сохраняются во временное хранилище расширения. Файл создаётся только по вашей команде.</p>
+      <button id="save-logs" type="button">Сохранить логи</button>
+      <p id="log-queue-status" class="log-write-status" aria-live="polite">Проверяю временный журнал…</p>
     </details>
     <p class="note">Расширение отслеживает загрузку плеера VK и проверяет доступные источники. Некоторые внешние плееры, HLS/DASH-потоки и раздельные аудио/видеодорожки пока могут не поддерживаться.</p>
   </main>
