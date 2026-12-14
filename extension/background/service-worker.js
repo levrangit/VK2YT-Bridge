@@ -1,7 +1,7 @@
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "VK2YT_DOWNLOAD") {
     const { url, filename } = message;
-    if (!url || !/^https?:\\/\\//i.test(url)) {
+    if (!url || !/^https?:\/\//i.test(url)) {
       sendResponse({ ok: false, error: "Некорректный URL источника." });
       return;
     }
