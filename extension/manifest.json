@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VK2YT-Bridge",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Выбор качества и скачивание видео с открытой страницы VK.",
   "permissions": [
     "activeTab",
