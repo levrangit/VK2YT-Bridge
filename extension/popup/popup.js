@@ -41,7 +41,7 @@ function extractVkSources() {
       if (typeof direct === "string") {
         const quality = value.quality || value.name || value.resolution || labelFromKey(path);
         const qualityText = quality == null ? "Качество не определено" : String(quality);
-        const qualityLabel = /^\\d{3,4}$/i.test(qualityText) ? qualityText + "p" : qualityText;
+        const qualityLabel = /^\d{3,4}$/i.test(qualityText) ? qualityText + "p" : qualityText;
         add(direct, qualityLabel, "mobile MPEG");
       }
       for (const [key, child] of Object.entries(value)) {
