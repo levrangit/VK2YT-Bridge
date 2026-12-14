@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VK2YT-Bridge</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <h1>VK2YT-Bridge</h1>
+    <p id="status">Проверяю текущую страницу…</p>
+    <section id="video" hidden>
+      <h2 id="video-title"></h2>
+      <label for="quality">Качество</label>
+      <select id="quality"></select>
+      <button id="download" disabled>Скачать выбранное качество</button>
+    </section>
+    <p class="note">Начальная сборка: извлечение источников VK будет подключено после проверки page bridge.</p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
