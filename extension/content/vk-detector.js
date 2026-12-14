@@ -7,14 +7,22 @@
   let latestSources = [];
   let latestTitle = document.title || "Видео VK";
   let lastInjectionAt = 0;
+  let lastResolveAt = 0;
   let lastPlayerState = "waiting";
 
   function isSupportedPage() {
     return SUPPORTED_HOSTS.test(location.hostname);
   }
 
+  function getVkVideoId() {
+    if (!/(\.|^)vkvideo\.ru$/i.test(location.hostname)) return null;
+    const match = location.pathname.match(/^\/video(-?\d+)_(\d+)/i);
+    return match ? { oid: match[1], videoId: match[2] } : null;
+  }
+
   function isVideoPage() {
-    return /(?:^|[?&])z=(?:video|clip)(?:-|%3D)/i.test(location.search)
+    return Boolean(getVkVideoId())
+      || /(?:^|[?&])z=(?:video|clip)(?:-|%3D)/i.test(location.search)
       || /^\/(?:video|clip)[^/]+/i.test(location.pathname)
       || /^\/playlist\/[\d-]+/i.test(location.pathname)
       || /^\/video_ext\.php/i.test(location.pathname);
@@ -51,6 +59,30 @@
     script.onload = () => script.remove();
     script.onerror = () => script.remove();
     (document.documentElement || document.head).appendChild(script);
+  }
+
+  function resolveVkVideoSources() {
+    const video = getVkVideoId();
+    if (!video || latestSources.length || Date.now() - lastResolveAt < 4000) return;
+
+    lastResolveAt = Date.now();
+    lastPlayerState = "resolving";
+    chrome.runtime.sendMessage({
+      type: "VK2YT_RESOLVE_VIDEO",
+      oid: video.oid,
+      videoId: video.videoId
+    }).then((result) => {
+      if (location.href !== currentUrl) return;
+      if (result?.sources?.length) {
+        latestSources = result.sources;
+        latestTitle = result.title || getTitle();
+        lastPlayerState = "sources";
+      } else {
+        lastPlayerState = "resolver-empty";
+      }
+    }).catch(() => {
+      lastPlayerState = "resolver-error";
+    });
   }
 
   window.addEventListener("message", (event) => {
@@ -90,17 +122,24 @@
       currentUrl = location.href;
       latestSources = [];
       latestTitle = getTitle();
-      lastPlayerState = "waiting";
       lastInjectionAt = 0;
+      lastResolveAt = 0;
+      lastPlayerState = "waiting";
     }
 
     if (!isSupportedPage() || !isVideoPage()) return;
 
+    // VK Video's standalone /video-... page does not expose the legacy
+    // player variables. Resolve its MP4 variants through video_ext.php.
+    if (getVkVideoId() && !latestSources.length) {
+      resolveVkVideoSources();
+    }
+
     const player = findPlayer();
-    if (player) {
-      lastPlayerState = "player-found";
-      if (!latestSources.length) injectPageBridge();
-    } else if (hasExternalPlayerFrame()) {
+    if (player && !latestSources.length) {
+      if (lastPlayerState !== "resolving") lastPlayerState = "player-found";
+      injectPageBridge();
+    } else if (!player && hasExternalPlayerFrame() && !latestSources.length) {
       lastPlayerState = "external-frame";
     }
   }
