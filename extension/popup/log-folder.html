@@ -3,24 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Папка журналов — VK2YT-Bridge</title>
+  <title>Сохранение логов — VK2YT-Bridge</title>
   <link rel="stylesheet" href="popup.css">
   <style>
-    body { width: min(560px, calc(100vw - 32px)); max-height: none; margin: 32px auto; }
+    body { width: min(600px, calc(100vw - 32px)); max-height: none; margin: 32px auto; }
     main { padding: 8px; }
     .result { margin-top: 16px; padding: 12px; border-radius: 6px; background: #f1f3f4; overflow-wrap: anywhere; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .actions button { flex: 1 1 220px; }
   </style>
 </head>
 <body>
   <main>
     <header class="app-header">
       <h1>VK2YT-Bridge</h1>
-      <span class="version">Настройка журналирования</span>
+      <span class="version">Сохранение диагностики</span>
     </header>
-    <p>Выберите папку, в которую расширение будет сохранять диагностический файл <strong>vk2yt-bridge.log</strong>.</p>
-    <button id="choose-folder" type="button">Выбрать папку</button>
-    <div id="result" class="result" role="status" aria-live="polite">Папка ещё не выбрана.</div>
-    <p class="settings-note">После выбора папки можно закрыть эту вкладку и снова открыть расширение. Накопленные события будут записаны в файл при следующем открытии popup.</p>
+    <p id="queue-info">Читаю временный журнал…</p>
+    <p>События хранятся внутри расширения, пока вы не нажмёте «Сохранить логи». При сохранении будет создан или перезаписан файл <strong>vk2yt-bridge.log</strong> в выбранной папке.</p>
+    <div class="actions">
+      <button id="choose-folder" type="button">Выбрать папку</button>
+      <button id="save-logs" type="button">Сохранить логи</button>
+    </div>
+    <div id="result" class="result" role="status" aria-live="polite">Папка не выбрана. Сначала выберите папку для сохранения.</div>
+    <p class="settings-note">После успешного сохранения выгруженные события удаляются из временной очереди. Новые события продолжают накапливаться до следующего сохранения.</p>
   </main>
   <script src="log-folder.js"></script>
 </body>
