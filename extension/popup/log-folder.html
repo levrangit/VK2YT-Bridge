@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Папка журналов — VK2YT-Bridge</title>
+  <link rel="stylesheet" href="popup.css">
+  <style>
+    body { width: min(560px, calc(100vw - 32px)); max-height: none; margin: 32px auto; }
+    main { padding: 8px; }
+    .result { margin-top: 16px; padding: 12px; border-radius: 6px; background: #f1f3f4; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="app-header">
+      <h1>VK2YT-Bridge</h1>
+      <span class="version">Настройка журналирования</span>
+    </header>
+    <p>Выберите папку, в которую расширение будет сохранять диагностический файл <strong>vk2yt-bridge.log</strong>.</p>
+    <button id="choose-folder" type="button">Выбрать папку</button>
+    <div id="result" class="result" role="status" aria-live="polite">Папка ещё не выбрана.</div>
+    <p class="settings-note">После выбора папки можно закрыть эту вкладку и снова открыть расширение. Накопленные события будут записаны в файл при следующем открытии popup.</p>
+  </main>
+  <script src="log-folder.js"></script>
+</body>
+</html>
