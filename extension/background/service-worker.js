@@ -137,9 +137,10 @@ chrome.downloads.onChanged.addListener((delta) => {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "VK2YT_LOG") {
-    log(message.event, { ...(message.details || {}), senderTabId: sender?.tab?.id ?? null }, message.level || "INFO");
-    sendResponse({ ok: true });
-    return;
+    log(message.event, { ...(message.details || {}), senderTabId: sender?.tab?.id ?? null }, message.level || "INFO")
+      .then(() => sendResponse({ ok: true }))
+      .catch((error) => sendResponse({ ok: false, error: error?.message || String(error) }));
+    return true;
   }
   if (message?.type === "VK2YT_RESOLVE_VIDEO") {
     const oid = String(message.oid || "");
