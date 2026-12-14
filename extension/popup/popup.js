@@ -40,7 +40,9 @@ function extractVkSources() {
       const direct = value.url || value.src || value.file || value.link;
       if (typeof direct === "string") {
         const quality = value.quality || value.name || value.resolution || labelFromKey(path);
-        add(direct, quality ? String(quality).replace(/p?$/, "p") : "Качество не определено", "mobile MPEG");
+        const qualityText = quality == null ? "Качество не определено" : String(quality);
+        const qualityLabel = /^\\d{3,4}$/i.test(qualityText) ? qualityText + "p" : qualityText;
+        add(direct, qualityLabel, "mobile MPEG");
       }
       for (const [key, child] of Object.entries(value)) {
         if (["url", "src", "file", "link"].includes(key)) continue;
