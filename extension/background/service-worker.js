@@ -125,7 +125,7 @@ self.addEventListener("unhandledrejection", (event) => {
 self.addEventListener("error", (event) => {
   log("background_runtime_error", {
     message: event.message || "unknown",
-    filename: event.filename ? new URL(event.filename).pathname : null,
+    filename: event.filename ? String(event.filename).split("/").slice(-2).join("/") : null,
     line: event.lineno || null,
     column: event.colno || null
   }, "ERROR");
