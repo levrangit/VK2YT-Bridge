@@ -6,7 +6,7 @@ const downloadButton = document.getElementById("download");
 
 async function initialize() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id || !/^https:\/\/(.*\\.)?(vk\\.com|vk\\.ru|vkvideo\\.ru)\//i.test(tab.url || "")) {
+  if (!tab?.id || !/^https:\/\/(.*\.)?(vk\.com|vk\.ru|vkvideo\.ru)\//i.test(tab.url || "")) {
     statusEl.textContent = "Откройте страницу видео на VK.";
     return;
   }
