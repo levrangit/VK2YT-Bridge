@@ -15,7 +15,7 @@ function extractPrefetchSources(html) {
     const ch = html[i];
     if (inString) {
       if (escaped) escaped = false;
-      else if (ch === "\\\\") escaped = true;
+      else if (ch === "\\") escaped = true;
       else if (ch === '"') inString = false;
       continue;
     }
@@ -49,7 +49,7 @@ function extractPrefetchSources(html) {
       const files = item?.files || {};
       for (const [key, value] of Object.entries(files)) {
         const match = key.match(/^mp4_(144|240|360|480|720|1080|1440|2160)$/i);
-        if (!match || typeof value !== "string" || !/^https?:\\/\\//i.test(value)) continue;
+        if (!match || typeof value !== "string" || !/^https?:\/\//i.test(value)) continue;
         sources.push({
           url: value,
           label: match[1] + "p",
@@ -99,7 +99,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "VK2YT_RESOLVE_VIDEO") {
     const oid = String(message.oid || "");
     const videoId = String(message.videoId || "");
-    if (!/^-?\\d+$/.test(oid) || !/^\\d+$/.test(videoId)) {
+    if (!/^-?\d+$/.test(oid) || !/^\d+$/.test(videoId)) {
       sendResponse({ ok: false, error: "Некорректный ID видео VK." });
       return;
     }
@@ -111,7 +111,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message?.type === "VK2YT_DOWNLOAD") {
     const { url, filename } = message;
-    if (!url || !/^https?:\\/\\//i.test(url)) {
+    if (!url || !/^https?:\/\//i.test(url)) {
       sendResponse({ ok: false, error: "Некорректный URL источника." });
       return;
     }
