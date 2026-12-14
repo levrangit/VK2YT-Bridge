@@ -13,6 +13,7 @@
   let lastVideoPageState = null;
   let lastBridgeSourceCount = -1;
   let latestBridgeDiagnostics = null;
+  let lastBridgeDiagnosticsSignature = "";
 
   function safePageUrl(value) {
     try { const u = new URL(value); return u.origin + u.pathname; } catch (_) { return null; }
@@ -114,6 +115,13 @@
     const payload = event.data.payload || {};
     latestTitle = payload.title || getTitle();
     latestBridgeDiagnostics = payload.diagnostics || null;
+    const diagnosticsSignature = JSON.stringify(latestBridgeDiagnostics || {});
+    if (diagnosticsSignature !== lastBridgeDiagnosticsSignature) {
+      lastBridgeDiagnosticsSignature = diagnosticsSignature;
+      log("page_bridge_diagnostics_updated", {
+        diagnostics: latestBridgeDiagnostics
+      });
+    }
     if (Array.isArray(payload.sources)) {
       latestSources = payload.sources.filter((item) =>
         item && typeof item.url === "string" && /^https?:\/\//i.test(item.url)
