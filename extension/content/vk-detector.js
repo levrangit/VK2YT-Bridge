@@ -56,7 +56,7 @@
   }
   function injectPageBridge() {
     const now = Date.now();
-    if (now - lastInjectionAt < 1200) return;
+    if (now - lastInjectionAt < 5000) return;
     lastInjectionAt = now;
     log("page_bridge_injection_started", { pageUrl: safePageUrl(location.href) });
     const script = document.createElement("script");
