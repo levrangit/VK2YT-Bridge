@@ -12,6 +12,7 @@
   let lastPlayerPresence = null;
   let lastVideoPageState = null;
   let lastBridgeSourceCount = -1;
+  let latestBridgeDiagnostics = null;
 
   function safePageUrl(value) {
     try { const u = new URL(value); return u.origin + u.pathname; } catch (_) { return null; }
@@ -112,6 +113,7 @@
     if (event.source !== window || !event.data || event.data.marker !== BRIDGE_MARKER) return;
     const payload = event.data.payload || {};
     latestTitle = payload.title || getTitle();
+    latestBridgeDiagnostics = payload.diagnostics || null;
     if (Array.isArray(payload.sources)) {
       latestSources = payload.sources.filter((item) =>
         item && typeof item.url === "string" && /^https?:\/\//i.test(item.url)
@@ -122,7 +124,8 @@
         log("page_bridge_result_received", {
           sourceCount: latestSources.length,
           qualities: latestSources.map((item) => item.label || "unknown"),
-          sourceTypes: [...new Set(latestSources.map((item) => item.source || "unknown"))]
+          sourceTypes: [...new Set(latestSources.map((item) => item.source || "unknown"))],
+          diagnostics: latestBridgeDiagnostics
         }, latestSources.length ? "INFO" : "WARN");
       }
     }
@@ -139,7 +142,8 @@
       hasPlayer: Boolean(player),
       hasExternalPlayerFrame: !player && hasExternalPlayerFrame(),
       sources: latestSources,
-      playerState: lastPlayerState
+      playerState: lastPlayerState,
+      bridgeDiagnostics: latestBridgeDiagnostics
     };
   }
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -158,6 +162,7 @@
       lastPlayerPresence = null;
       lastVideoPageState = null;
       lastBridgeSourceCount = -1;
+      latestBridgeDiagnostics = null;
       log("spa_url_changed", { pageUrl: safePageUrl(currentUrl), host: location.hostname });
     }
 
