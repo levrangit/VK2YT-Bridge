@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "VK2YT-Bridge",
+  "version": "0.1.0",
+  "description": "Выбор качества и скачивание видео с открытой страницы VK.",
+  "permissions": ["activeTab", "downloads", "scripting", "storage"],
+  "host_permissions": [
+    "https://vk.com/*",
+    "https://*.vk.com/*",
+    "https://vk.ru/*",
+    "https://*.vk.ru/*",
+    "https://*.vkvideo.ru/*"
+  ],
+  "action": {
+    "default_title": "VK2YT-Bridge",
+    "default_popup": "popup/popup.html"
+  },
+  "background": { "service_worker": "background/service-worker.js" },
+  "content_scripts": [{
+    "matches": [
+      "https://vk.com/*",
+      "https://*.vk.com/*",
+      "https://vk.ru/*",
+      "https://*.vk.ru/*",
+      "https://*.vkvideo.ru/*"
+    ],
+    "js": ["content/vk-detector.js"],
+    "run_at": "document_idle"
+  }]
+}
