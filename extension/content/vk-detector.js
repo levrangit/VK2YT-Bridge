@@ -1,5 +1,5 @@
 (() => {
-  const SUPPORTED_HOSTS = /(^|\\.)((vk\\.com)|(vk\\.ru)|(vkvideo\\.ru))$/i;
+  const SUPPORTED_HOSTS = /(^|\.)((vk\.com)|(vk\.ru)|(vkvideo\.ru))$/i;
 
   function isSupportedPage() {
     return SUPPORTED_HOSTS.test(location.hostname);
